@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Goal Starter with AI Assist</title>
+<style>
+    body { font-family: Arial, sans-serif; margin: 20px; padding: 0; background: #f4f4f4; }
+    h1 { text-align: center; }
+    label { display: block; margin-top: 10px; }
+    textarea, input { width: 100%; padding: 8px; margin-top: 4px; }
+    button { margin-top: 10px; padding: 10px 15px; background: #0070f3; color: white; border: none; cursor: pointer; }
+    button:hover { background: #005bb5; }
+    .output { background: white; padding: 15px; margin-top: 20px; border-radius: 5px; }
+</style>
+</head>
+<body>
+<h1>Goal Starter</h1>
+<p>Answer the prompts below to start forming your goal. Then let AI refine it into a polished version.</p>
+
+<form id="goalForm">
+    <label>1. What general area do you want to improve?</label>
+    <input type="text" id="area" required />
+
+    <label>2. Why does this matter to you?</label>
+    <textarea id="why" rows="2"></textarea>
+
+    <label>3. What challenges might you face?</label>
+    <textarea id="challenges" rows="2"></textarea>
+
+    <label>4. What is your time frame?</label>
+    <input type="text" id="timeframe" />
+
+    <button type="button" onclick="generateDraft()">Generate Goal Draft</button>
+</form>
+
+<div class="output" id="draftOutput" style="display:none;">
+    <h3>Your Draft Goal</h3>
+    <p id="draftText"></p>
+    <button onclick="refineGoal()">Refine with Cloud AI</button>
+    <p id="status"></p>
+</div>
+
+<script>
+function generateDraft(){
+    const area = document.getElementById('area').value.trim();
+    const why = document.getElementById('why').value.trim();
+    const challenges = document.getElementById('challenges').value.trim();
+    const timeframe = document.getElementById('timeframe').value.trim();
+
+    let draft = `I want to improve in ${area}. This matters to me because ${why}. I expect challenges such as ${challenges}. My target time frame is ${timeframe}.`;
+    document.getElementById('draftText').innerText = draft;
+    document.getElementById('draftOutput').style.display = 'block';
+}
+
+async function refineGoal(){
+    const draft = document.getElementById('draftText').innerText;
+    document.getElementById('status').innerText = 'Refining with AI...';
+
+    try {
+        const res = await fetch('/api/goalwriter', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ draft })
+        });
+        const data = await res.json();
+        if(data.goal){
+            document.getElementById('draftText').innerText = data.goal;
+            document.getElementById('status').innerText = 'Refinement complete!';
+        } else {
+            document.getElementById('status').innerText = 'Error refining goal.';
+        }
+    } catch (err) {
+        document.getElementById('status').innerText = 'Error connecting to AI.';
+    }
+}
+</script>
+</body>
+</html>
